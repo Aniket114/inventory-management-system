@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
-
+import com.practice.inventory.dto.ProductResponseDTO;
 @Service
 public class ProductService {
 
@@ -18,31 +18,46 @@ public class ProductService {
     }
 
     // Get all products
-    public List<Product> getAllProducts() {
-        return productRepository.findAll();
+    public List<ProductResponseDTO> getAllProducts() {
+
+        return productRepository.findAll()
+                .stream()
+                .map(ProductResponseDTO::fromEntity)
+                .toList();
     }
 
     // Get product by ID
 
-    public Product getProductById(Long id) {
+    public ProductResponseDTO getProductById(Long id) {
 
-        return productRepository.findById(id)
+        Product product = productRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Product not found with id: " + id)
                 );
+
+        return ProductResponseDTO.fromEntity(product);
     }
 
     // Save product
-    public Product saveProduct(Product product) {
-        return productRepository.save(product);
+    public ProductResponseDTO saveProduct(Product product) {
+
+        Product savedProduct = productRepository.save(product);
+
+        return ProductResponseDTO.fromEntity(savedProduct);
     }
 
     // Delete product
     public void deleteProduct(Long id) {
-        productRepository.deleteById(id);
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Product not found with id: " + id)
+                );
+
+        productRepository.delete(product);
     }
 
-    public Product updateProduct(Long id, Product updatedProduct) {
+    public ProductResponseDTO updateProduct(Long id, Product updatedProduct) {
 
         Product existingProduct = productRepository.findById(id)
                 .orElseThrow(() ->
@@ -54,7 +69,8 @@ public class ProductService {
         existingProduct.setPrice(updatedProduct.getPrice());
         existingProduct.setQuantity(updatedProduct.getQuantity());
 
-        return productRepository.save(existingProduct);
-    }
+        Product savedProduct = productRepository.save(existingProduct);
 
+        return ProductResponseDTO.fromEntity(savedProduct);
+    }
 }
